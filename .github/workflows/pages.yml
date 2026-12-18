@@ -7,10 +7,12 @@ on:
     branches: [main]
     paths: ['build.py','index.html','sources.yaml','.github/workflows/pages.yml']
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
-concurrency: pages
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -27,9 +29,25 @@ jobs:
           key: feed-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: feed-
       - run: python3 build.py
+      - name: Persist deduplication history and weekly archive
+        env:
+          TZ: Asia/Shanghai
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history.json
+          if [ "$(date +%u)" = "5" ] && [ "$(date +%H)" = "20" ]; then
+            mkdir -p reports
+            cp public/GFM_控制软件技术情报周报_Gemni_*.md reports/
+            printf '# GFM Intel heartbeat\n\nLast scheduled archive: %s (Asia/Shanghai)\n' "$(date '+%Y-%m-%d %H:%M:%S')" > heartbeat.md
+            git add reports/*.md heartbeat.md
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: persist GFM intel history and weekly archive"
+            git push
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
       - id: deploy
         uses: actions/deploy-pages@v4
-
