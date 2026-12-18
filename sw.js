@@ -1,0 +1,1 @@
+self.onfetch=e=>{if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith((async()=>{let c=await caches.open('gfm-v1');try{let r=await fetch(e.request);if(r.ok&&!r.url.endsWith('.md'))await c.put(e.request,r.clone());return r}catch{return await c.match(e.request)||Response.error()}})())}

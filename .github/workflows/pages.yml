@@ -1,0 +1,35 @@
+name: GFM Pages
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 0,6,12 * * *'
+  push:
+    branches: [main]
+    paths: ['build.py','index.html','sources.yaml','.github/workflows/pages.yml']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install feedparser pyyaml pillow requests
+      - uses: actions/cache@v4
+        with:
+          path: history.json
+          key: feed-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: feed-
+      - run: python3 build.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v4
+

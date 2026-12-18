@@ -1,0 +1,13 @@
+rss:
+  Energy-Storage.news: https://www.energy-storage.news/feed/
+  pv magazine: https://www.pv-magazine.com/feed/
+  arXiv: https://export.arxiv.org/api/query?search_query=all:%22grid-forming%22+OR+all:%22battery+energy+storage%22&sortBy=submittedDate&sortOrder=descending&max_results=50
+news:
+  行业: 构网 OR 黑启动 OR 储能变流器 OR 固态变压器 OR 微电网 OR 并离网 OR 孤岛保供
+  专利: (储能 OR 逆变器 OR 构网) 专利
+  规范: (VDE OR TÜV OR IEC OR UL OR 47968 OR 48211 OR 47655) (逆变器 OR 储能)
+  供电: (AIDC OR 数据中心) (供电 OR SST OR 储能)
+journals: {TPEL: 0885-8993, TPS: 0885-8950, TEC: 0885-8969, TIE: 0278-0046, TSG: 1949-3053, JESTPE: 2168-6777, TPWRD: 0885-8977, Applied Energy: 0306-2619}
+include: '构网|跟网|变流器|储能|逆变器|光伏|固态变压器|供电|微网|微电网|孤岛|离网|黑启动|grid.forming|grid.following|inverter|battery energy storage|photovoltaic|microgrid|black.start|solid.state transformer|solar|BESS|AIDC|GFM|GFL|47968|48211|47655'
+exclude: '招标|中标|采购公告'
+
