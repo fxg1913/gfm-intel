@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#103638"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="192.png"><title>构网观察</title>
 <style>
-body{margin:0;background:#f2f6f5;color:#163639;font:15px/1.65 system-ui}header{background:#103638;color:white;padding:28px 0}section,main{width:min(1100px,92%);margin:auto}small{color:#76e1c1;letter-spacing:3px}h1{margin:5px 0}nav,aside,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:18px 0}button,a{color:inherit;text-decoration:none}button{background:white;border:1px solid #d5e4e1;border-radius:24px;padding:8px 13px;cursor:pointer}.on,button:hover{background:#146554;color:white}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:15px}article{background:white;border:1px solid #dae6e4;padding:20px;border-radius:18px;overflow-wrap:anywhere;display:flex;flex-direction:column}h2{font-size:18px;margin:10px 0}i{font-style:normal;color:#597777;font-size:13px}span{display:inline-block;background:#e3f5ee;color:#096752;padding:2px 7px;margin:2px;border-radius:5px;font-size:12px}footer{margin:auto 0 0;padding-top:16px}footer a,#week{margin-left:auto;color:#137360}b{color:#ac5726}p{margin:8px 0}
+body{margin:0;background:#f2f6f5;color:#163639;font:15px/1.65 system-ui}header{background:#103638;color:white;padding:28px 0}section,main{width:min(1100px,92%);margin:auto}small{color:#76e1c1;letter-spacing:3px}h1{margin:5px 0}#health{margin-top:10px;padding:8px 12px;border-radius:8px;display:none}#health.bad{display:block;background:#fff0ed;color:#a12618}#health.good{display:block;background:#e5f7ee;color:#075c43}nav,aside,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:18px 0}button,a{color:inherit;text-decoration:none}button{background:white;border:1px solid #d5e4e1;border-radius:24px;padding:8px 13px;cursor:pointer}.on,button:hover{background:#146554;color:white}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:15px}article{background:white;border:1px solid #dae6e4;padding:20px;border-radius:18px;overflow-wrap:anywhere;display:flex;flex-direction:column}h2{font-size:18px;margin:10px 0}i{font-style:normal;color:#597777;font-size:13px}span{display:inline-block;background:#e3f5ee;color:#096752;padding:2px 7px;margin:2px;border-radius:5px;font-size:12px}footer{margin:auto 0 0;padding-top:16px}footer a,#week{margin-left:auto;color:#137360}b{color:#ac5726}p{margin:8px 0}
 </style>
-<header><section><small>GFM / CONTROL INTELLIGENCE</small><h1>构网观察</h1><div id="stamp">正在读取公开动态…</div></section></header>
+<header><section><small>GFM / CONTROL INTELLIGENCE</small><h1>构网观察</h1><div id="stamp">正在读取公开动态…</div><div id="health" role="status" aria-live="polite"></div></section></header>
 <main><nav id="filters"></nav><aside><label><input type="checkbox" id="archive">含历史归档</label><label><input type="checkbox" id="stars">仅收藏</label><a id="week" download>本周周报 ↓</a></aside>
 <p id="count"></p><div id="cards"></div></main>
 <script>
@@ -34,8 +34,8 @@ cards.onclick=e=>{
 function refresh(){for(let x of data){let age=Date.now()-Date.parse(x.date);x.old=x.legacy||!(age>=0&&age<=604800000)}render()}
 async function load(){
  try{let r=await(await fetch('./feed.json',{cache:'no-store'})).json()
- data=r.items;week.href=week.download=r.report;stamp.textContent='构建于 '+r.time.slice(0,16).replace('T',' ')+' 北京时间';refresh()
- }catch{stamp.textContent='请检查网络或浏览器存储权限'}
+ data=r.items;week.href=week.download=r.report;stamp.textContent='构建于 '+r.time.slice(0,16).replace('T',' ')+' 北京时间';const age=Date.now()-Date.parse(r.time);if(!Number.isFinite(age)||age<0||age>86400000){health.className='bad';health.textContent='⚠ 情报更新异常：最近一次构建已超过 24 小时，请检查 GitHub Actions。'}else{health.className='good';health.textContent='✓ 更新正常 · 距最近一次构建 '+Math.floor(age/3600000)+' 小时'}refresh()
+ }catch{stamp.textContent='请检查网络或浏览器存储权限';health.className='bad';health.textContent='⚠ 无法读取最新动态，请检查网络或 GitHub Pages 构建状态。'}
 }
 stars.onchange=archive.onchange=render
 window.onpageshow=load;setInterval(refresh,60000)
